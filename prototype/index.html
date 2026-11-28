@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1976d2">
+  <title>小星闯关 · 交互原型</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #1976d2;
+      --blue-dark: #125eaf;
+      --blue-soft: #eaf6ff;
+      --ink: #20344b;
+      --muted: #78899b;
+      --line: #e8eef4;
+      --yellow: #ffc94a;
+      --green: #2a9d72;
+      --red: #e86a68;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 12%, #dff3ff 0, transparent 31rem),
+        radial-gradient(ellipse at 90% 80%, #fff4d7 0, transparent 28rem),
+        #f4f8fc;
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .workspace {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(240px, 360px) 390px;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(32px, 7vw, 100px);
+      padding: 36px 24px;
+    }
+
+    .intro { max-width: 350px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .08em;
+    }
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      content: "";
+    }
+    .intro h1 {
+      margin: 16px 0 12px;
+      font-size: clamp(32px, 4vw, 46px);
+      letter-spacing: -.04em;
+      line-height: 1.17;
+    }
+    .intro h1 span { color: var(--blue); }
+    .intro > p {
+      margin: 0;
+      color: #64778b;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    .steps {
+      display: grid;
+      gap: 12px;
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .steps li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #52677d;
+      font-size: 14px;
+    }
+    .step-number {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      place-items: center;
+      border: 1px solid #dceaf5;
+      border-radius: 50%;
+      color: var(--blue);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .prototype-note {
+      margin-top: 30px;
+      padding: 12px 14px;
+      border: 1px solid #e6edf3;
+      border-radius: 12px;
+      color: #6d7f91;
+      background: rgb(255 255 255 / 75%);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .phone {
+      position: relative;
+      width: 390px;
+      min-height: 820px;
+      overflow: hidden;
+      border: 8px solid #182a3d;
+      border-radius: 38px;
+      background: #f7fbff;
+      box-shadow: 0 30px 80px rgb(34 65 96 / 20%), 0 4px 12px rgb(34 65 96 / 10%);
+    }
+    .phone::before {
+      position: absolute;
+      z-index: 4;
+      top: 8px;
+      left: 50%;
+      width: 100px;
+      height: 22px;
+      border-radius: 20px;
+      background: #182a3d;
+      content: "";
+      transform: translateX(-50%);
+    }
+    .status-bar {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 22px 0;
+      color: #243b52;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .status-icons { letter-spacing: 2px; }
+    .app {
+      min-height: 760px;
+      padding: 9px 22px 28px;
+      background:
+        radial-gradient(ellipse at 90% 4%, rgb(200 233 255 / 75%) 0, transparent 11rem),
+        #f7fbff;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 40px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue);
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: -.03em;
+    }
+    .brand-star {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--blue);
+      font-size: 17px;
+      transform: rotate(-7deg);
+    }
+    .tiny-label {
+      padding: 6px 9px;
+      border: 1px solid #dcecf8;
+      border-radius: 20px;
+      color: #668098;
+      background: rgb(255 255 255 / 82%);
+      font-size: 10px;
+    }
+    .hero {
+      position: relative;
+      display: flex;
+      min-height: 164px;
+      align-items: center;
+      margin: 16px -22px 18px;
+      padding: 22px 24px;
+      overflow: hidden;
+      background: linear-gradient(128deg, #dff3ff 0%, #c9eaff 100%);
+    }
+    .hero::after {
+      position: absolute;
+      right: -22px;
+      bottom: -62px;
+      width: 194px;
+      height: 194px;
+      border: 1px solid rgb(255 255 255 / 55%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 20px rgb(255 255 255 / 13%), 0 0 0 40px rgb(255 255 255 / 10%);
+      content: "";
+    }
+    .hero-copy { position: relative; z-index: 1; width: 68%; }
+    .hero-copy .kicker {
+      margin: 0 0 7px;
+      color: #3f83bc;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .1em;
+    }
+    .hero-copy h2 {
+      margin: 0;
+      color: #174e82;
+      font-size: 23px;
+      letter-spacing: -.04em;
+      line-height: 1.35;
+    }
+    .hero-copy p {
+      margin: 7px 0 0;
+      color: #537b9e;
+      font-size: 12px;
+    }
+    .mascot {
+      position: absolute;
+      z-index: 1;
+      right: 24px;
+      bottom: 26px;
+      display: grid;
+      width: 74px;
+      height: 74px;
+      place-items: center;
+      border: 5px solid white;
+      border-radius: 25px 25px 24px 24px;
+      color: #fff;
+      background: linear-gradient(145deg, #58b8ff, #1976d2);
+      box-shadow: 0 8px 18px rgb(36 113 181 / 24%);
+      font-size: 36px;
+      transform: rotate(7deg);
+    }
+    .mascot::before, .mascot::after {
+      position: absolute;
+      top: -12px;
+      width: 20px;
+      height: 20px;
+      border: 4px solid white;
+      border-radius: 50%;
+      background: #54b4ff;
+      content: "";
+    }
+    .mascot::before { left: 3px; }
+    .mascot::after { right: 3px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: appear .22s ease-out; }
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0 0 10px;
+    }
+    .section-heading h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .input-card, .question-card, .result-card {
+      padding: 16px;
+      border: 1px solid #e7eef5;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 6px 18px rgb(43 85 120 / 4%);
+    }
+    .textarea-wrap { position: relative; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 142px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid #e4edf5;
+      border-radius: 12px;
+      outline: none;
+      color: var(--ink);
+      background: #fbfdff;
+      font-size: 13px;
+      line-height: 1.65;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    textarea:focus {
+      border-color: #85bff0;
+      box-shadow: 0 0 0 3px rgb(25 118 210 / 9%);
+    }
+    textarea::placeholder { color: #a0adba; }
+    .char-count {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      color: #95a3b0;
+      font-size: 10px;
+    }
+    .source-hint {
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+      margin: 13px 0 0;
+      color: #75899c;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .source-hint b { color: var(--blue); }
+    .primary-button {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 14px;
+      color: #573d00;
+      background: var(--yellow);
+      box-shadow: 0 5px 0 #eab635;
+      font-size: 15px;
+      font-weight: 850;
+      transition: transform .12s, box-shadow .12s, opacity .12s;
+    }
+    .primary-button:hover:not(:disabled) { transform: translateY(-1px); }
+    .primary-button:active:not(:disabled) {
+      box-shadow: 0 2px 0 #eab635;
+      transform: translateY(2px);
+    }
+    .primary-button:disabled {
+      cursor: not-allowed;
+      opacity: .48;
+    }
+    .examples {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 17px;
+      color: #8494a3;
+      font-size: 11px;
+    }
+    .chip {
+      padding: 6px 9px;
+      border: 1px solid #e4edf5;
+      border-radius: 20px;
+      color: #55748f;
+      background: white;
+      font-size: 10px;
+    }
+    .bottom-note {
+      margin: 18px 0 0;
+      color: #9aa8b5;
+      font-size: 10px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .quiz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 22px 0 9px;
+    }
+    .back-button {
+      padding: 5px 0;
+      border: 0;
+      color: #71869a;
+      background: transparent;
+      font-size: 12px;
+    }
+    .quiz-count {
+      color: #55718b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .progress-track {
+      height: 7px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #e5eff7;
+    }
+    .progress-fill {
+      width: 20%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4faff1, #1976d2);
+      transition: width .25s ease;
+    }
+    .question-card { padding: 18px 16px 16px; }
+    .question-tag {
+      display: inline-flex;
+      padding: 5px 9px;
+      border-radius: 20px;
+      color: #247bc2;
+      background: #eaf6ff;
+      font-size: 10px;
+      font-weight: 750;
+    }
+    .question-text {
+      min-height: 86px;
+      margin: 14px 0 17px;
+      font-size: 18px;
+      font-weight: 780;
+      letter-spacing: -.02em;
+      line-height: 1.55;
+    }
+    .options { display: grid; gap: 9px; }
+    .option {
+      display: flex;
+      width: 100%;
+      min-height: 48px;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1.5px solid #e5edf4;
+      border-radius: 12px;
+      color: #455b70;
+      background: #fff;
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: left;
+      transition: .15s;
+    }
+    .option:hover:not(:disabled) {
+      border-color: #96c8ef;
+      background: #f7fbff;
+    }
+    .option.selected {
+      border-color: var(--blue);
+      color: #145d9f;
+      background: #f0f8ff;
+    }
+    .option.correct {
+      border-color: #78c7a6;
+      color: #20734f;
+      background: #effaf5;
+    }
+    .option.wrong {
+      border-color: #f0a3a0;
+      color: #b94b49;
+      background: #fff4f3;
+    }
+    .option:disabled { cursor: default; }
+    .option-letter {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      flex: 0 0 25px;
+      place-items: center;
+      border-radius: 8px;
+      color: #7890a6;
+      background: #f0f4f7;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .option.selected .option-letter {
+      color: white;
+      background: var(--blue);
+    }
+    .option.correct .option-letter {
+      color: white;
+      background: var(--green);
+    }
+    .option.wrong .option-letter {
+      color: white;
+      background: var(--red);
+    }
+    .feedback {
+      display: none;
+      margin-top: 13px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .feedback.visible { display: block; animation: appear .2s ease-out; }
+    .feedback.good { color: #246c50; background: #eff9f4; }
+    .feedback.bad { color: #8d514c; background: #fff4f2; }
+    .feedback-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-weight: 850;
+    }
+    .feedback p { margin: 0; }
+    .quiz-button { margin-top: 14px; }
+
+    .result-hero {
+      margin: 25px 0 16px;
+      padding: 22px 16px 19px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #e1f4ff, #f1f9ff);
+      text-align: center;
+    }
+    .result-star {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      margin: 0 auto 10px;
+      border: 4px solid #fff;
+      border-radius: 18px;
+      color: #fff;
+      background: linear-gradient(145deg, #ffd45e, #ffae30);
+      box-shadow: 0 6px 15px rgb(219 159 50 / 22%);
+      font-size: 28px;
+      transform: rotate(-6deg);
+    }
+    .result-hero h2 { margin: 0; color: #234a6d; font-size: 18px; }
+    .score {
+      margin: 8px 0 3px;
+      color: var(--blue);
+      font-size: 43px;
+      font-weight: 900;
+      letter-spacing: -.06em;
+      line-height: 1.15;
+    }
+    .score small { color: #7e93a6; font-size: 15px; font-weight: 650; letter-spacing: 0; }
+    .result-caption { color: #71879b; font-size: 11px; }
+    .result-card h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+    .missed-item {
+      padding: 11px 0;
+      border-top: 1px solid #edf1f5;
+    }
+    .missed-item:first-of-type { border-top: 0; padding-top: 0; }
+    .missed-title {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.5;
+    }
+    .missed-number { color: var(--red); }
+    .missed-explain { margin: 0; color: #748597; font-size: 11px; line-height: 1.55; }
+    .all-correct {
+      margin: 0;
+      padding: 14px 10px;
+      border-radius: 12px;
+      color: #287452;
+      background: #effaf5;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .secondary-button {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 14px;
+      border: 1px solid #bedcf3;
+      border-radius: 13px;
+      color: var(--blue);
+      background: white;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 760px) {
+      body { background: #f4f8fc; }
+      .workspace {
+        display: block;
+        min-height: auto;
+        padding: 0;
+      }
+      .intro { display: none; }
+      .phone {
+        width: min(100%, 430px);
+        min-height: 100vh;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .phone::before { top: 9px; }
+      .app { min-height: calc(100vh - 42px); padding-top: 10px; }
+    }
+    @media (max-height: 820px) and (min-width: 761px) {
+      .workspace { align-items: start; }
+      .phone { min-height: 780px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <aside class="intro">
+      <div class="eyebrow">PRODUCT PREVIEW · MVP</div>
+      <h1>把学习资料，<br><span>变成一场闯关</span></h1>
+      <p>面向学生备考的微信小程序交互原型。先粘贴一段资料，再完成 5 道选择题，答完立刻知道自己哪里还没掌握。</p>
+      <ol class="steps">
+        <li><span class="step-number">01</span>粘贴正在复习的资料</li>
+        <li><span class="step-number">02</span>逐题作答，即时查看讲解</li>
+        <li><span class="step-number">03</span>查看得分与答错题复盘</li>
+      </ol>
+      <div class="prototype-note"><strong>原型说明：</strong>界面与交互可体验，示例题目固定用于演示；尚未连接 AI、账号或数据库。正式题目应只依据用户提供的资料生成。</div>
+    </aside>
+
+    <section class="phone" aria-label="小星闯关小程序原型">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">● ◔ ▰</span>
+      </div>
+      <div class="app">
+        <header class="topbar">
+          <div class="brand"><span class="brand-star" aria-hidden="true">✦</span>小星闯关</div>
+          <span class="tiny-label">学习原型</span>
+        </header>
+
+        <div class="hero" id="hero">
+          <div class="hero-copy">
+            <p class="kicker">今天也向前一步</p>
+            <h2>学一点，<br>就闯一关！</h2>
+            <p>把刚学的内容，变成自己的知识</p>
+          </div>
+          <div class="mascot" aria-label="原创星星伙伴">✦</div>
+        </div>
+
+        <section class="screen active" id="input-screen">
+          <div class="section-heading">
+            <h3>今天想复习什么？</h3>
+            <span>约 3 分钟 · 5 道题</span>
+          </div>
+          <div class="input-card">
+            <div class="textarea-wrap">
+              <textarea id="study-text" maxlength="3000" aria-label="学习资料" placeholder="粘贴一段课堂笔记、教材内容或复习资料…">光合作用是绿色植物利用叶绿素，在光照下将二氧化碳和水转化为有机物并释放氧气的过程。光合作用主要在叶绿体中进行，光反应阶段需要光能，暗反应阶段利用光反应产生的 ATP 和 NADPH 固定二氧化碳。光合作用制造的有机物为植物自身生长和其他生物提供物质与能量。</textarea>
+              <div class="char-count"><span>内容仅用于本次闯关</span><span id="char-count">0 / 3000</span></div>
+            </div>
+            <p class="source-hint"><b>✦</b><span>本轮原型只根据你粘贴的文字出题，不自动联网搜索。</span></p>
+            <button class="primary-button" id="start-button" type="button" disabled><span>开始闯关</span><span aria-hidden="true">→</span></button>
+          </div>
+          <div class="examples"><span>试试示例：</span><button class="chip" id="example-chip" type="button">光合作用</button></div>
+          <p class="bottom-note">AI 生成题目可能存在误差，复习重要知识请结合教材核对。</p>
+        </section>
+
+        <section class="screen" id="quiz-screen">
+          <div class="quiz-head">
+            <button class="back-button" id="exit-button" type="button">‹ 返回</button>
+            <span class="quiz-count" id="quiz-count">第 1 / 5 题</span>
+            <span class="tiny-label">⭐ 闯关中</span>
+          </div>
+          <div class="progress-track" aria-label="答题进度"><div class="progress-fill" id="progress-fill"></div></div>
+          <article class="question-card">
+            <span class="question-tag">单选题 · 基础概念</span>
+            <h2 class="question-text" id="question-text"></h2>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback" aria-live="polite"></div>
+            <button class="primary-button quiz-button" id="submit-button" type="button" disabled>确认答案</button>
+          </article>
+          <p class="bottom-note">选好答案后提交，马上查看解析</p>
+        </section>
+
+        <section class="screen" id="result-screen">
+          <div class="quiz-head">
+            <span class="quiz-count">本次闯关完成</span>
+            <span class="tiny-label">复习小结</span>
+          </div>
+          <div class="result-hero">
+            <div class="result-star" aria-hidden="true">✦</div>
+            <h2 id="result-title">闯关完成！</h2>
+            <div class="score"><span id="score">0</span><small> / 5 题答对</small></div>
+            <div class="result-caption" id="result-caption"></div>
+          </div>
+          <article class="result-card">
+            <h3>错题回顾</h3>
+            <div id="missed-list"></div>
+          </article>
+          <button class="secondary-button" id="again-button" type="button">换一段资料，再闯一次</button>
+          <p class="bottom-note">这份复盘仅保存在当前演示页面中。</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        text: "植物进行光合作用时，主要利用什么作为能量来源？",
+        options: ["土壤中的矿物质", "光能", "植物呼吸产生的热量", "空气中的氧气"],
+        answer: 1,
+        explain: "资料指出，光反应阶段需要光能。叶绿素帮助植物吸收光能，为后续反应提供能量。"
+      },
+      {
+        text: "光合作用主要发生在植物细胞的哪一结构中？",
+        options: ["细胞核", "线粒体", "叶绿体", "液泡"],
+        answer: 2,
+        explain: "资料明确说明光合作用主要在叶绿体中进行，叶绿体内含有叶绿素。"
+      },
+      {
+        text: "光合作用将二氧化碳和水转化为有机物时，还会释放什么？",
+        options: ["氮气", "氧气", "氢气", "水蒸气"],
+        answer: 1,
+        explain: "资料中提到，光合作用将二氧化碳和水转化为有机物并释放氧气。"
+      },
+      {
+        text: "暗反应阶段利用 ATP 和 NADPH 主要完成什么过程？",
+        options: ["固定二氧化碳", "吸收矿物质", "分解氧气", "制造叶绿素"],
+        answer: 0,
+        explain: "资料指出，暗反应阶段利用光反应产生的 ATP 和 NADPH 固定二氧化碳。"
+      },
+      {
+        text: "根据资料，光合作用制造的有机物有什么作用？",
+        options: ["只用于释放氧气", "为植物生长和其他生物提供物质与能量", "阻止植物吸收水分", "仅储存在叶片表面"],
+        answer: 1,
+        explain: "资料最后说明，光合作用制造的有机物为植物自身生长和其他生物提供物质与能量。"
+      }
+    ];
+
+    const letters = ["A", "B", "C", "D"];
+    const textArea = document.getElementById("study-text");
+    const startButton = document.getElementById("start-button");
+    const submitButton = document.getElementById("submit-button");
+    const screens = [...document.querySelectorAll(".screen")];
+    let questionIndex = 0;
+    let selectedOption = null;
+    let answered = false;
+    let score = 0;
+    let answers = [];
+
+    function updateInputState() {
+      const length = textArea.value.trim().length;
+      document.getElementById("char-count").textContent = `${textArea.value.length} / 3000`;
+      startButton.disabled = length < 30;
+    }
+
+    function showScreen(id) {
+      screens.forEach((screen) => screen.classList.toggle("active", screen.id === id));
+      document.getElementById("hero").style.display = id === "input-screen" ? "flex" : "none";
+    }
+
+    function startQuiz() {
+      questionIndex = 0;
+      selectedOption = null;
+      answered = false;
+      score = 0;
+      answers = [];
+      showScreen("quiz-screen");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const question = questions[questionIndex];
+      document.getElementById("quiz-count").textContent = `第 ${questionIndex + 1} / ${questions.length} 题`;
+      document.getElementById("progress-fill").style.width = `${((questionIndex + 1) / questions.length) * 100}%`;
+      document.getElementById("question-text").textContent = question.text;
+      const options = document.getElementById("options");
+      options.replaceChildren();
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("feedback").replaceChildren();
+      selectedOption = null;
+      answered = false;
+      submitButton.disabled = true;
+      submitButton.textContent = "确认答案";
+
+      question.options.forEach((label, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.innerHTML = `<span class="option-letter">${letters[index]}</span><span></span>`;
+        button.querySelector("span:last-child").textContent = label;
+        button.addEventListener("click", () => selectOption(index));
+        options.append(button);
+      });
+    }
+
+    function selectOption(index) {
+      if (answered) return;
+      selectedOption = index;
+      [...document.querySelectorAll(".option")].forEach((button, optionIndex) => {
+        button.classList.toggle("selected", optionIndex === index);
+      });
+      submitButton.disabled = false;
+    }
+
+    function submitAnswer() {
+      if (answered) {
+        if (questionIndex === questions.length - 1) {
+          renderResult();
+        } else {
+          questionIndex += 1;
+          renderQuestion();
+        }
+        return;
+      }
+      if (selectedOption === null) return;
+      answered = true;
+      const question = questions[questionIndex];
+      const correct = selectedOption === question.answer;
+      if (correct) score += 1;
+      answers.push({ selected: selectedOption, correct });
+
+      [...document.querySelectorAll(".option")].forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.answer) button.classList.add("correct");
+        if (index === selectedOption && !correct) button.classList.add("wrong");
+      });
+
+      const feedback = document.getElementById("feedback");
+      feedback.className = `feedback visible ${correct ? "good" : "bad"}`;
+      feedback.innerHTML = `<div class="feedback-title">${correct ? "✓ 答对啦！" : "✦ 再记一下"}</div><p></p>`;
+      feedback.querySelector("p").textContent = question.explain;
+      submitButton.disabled = false;
+      submitButton.textContent = questionIndex === questions.length - 1 ? "查看闯关结果" : "下一题 →";
+    }
+
+    function renderResult() {
+      document.getElementById("score").textContent = score;
+      document.getElementById("result-title").textContent =
+        score === questions.length ? "太棒了，全部答对！" : score >= 3 ? "闯关完成，继续加油！" : "完成挑战，再复习一下吧！";
+      document.getElementById("result-caption").textContent =
+        `完成 ${questions.length} 道题 · 答对 ${score} 道 · 答错 ${questions.length - score} 道`;
+      const missed = questions
+        .map((question, index) => ({ question, index }))
+        .filter(({ index }) => !answers[index].correct);
+      const list = document.getElementById("missed-list");
+      list.replaceChildren();
+      if (missed.length === 0) {
+        const message = document.createElement("p");
+        message.className = "all-correct";
+        message.textContent = "全都答对了！试着把刚才学到的内容讲给别人听，加深记忆。";
+        list.append(message);
+      } else {
+        missed.forEach(({ question, index }) => {
+          const item = document.createElement("div");
+          item.className = "missed-item";
+          const title = document.createElement("div");
+          title.className = "missed-title";
+          title.innerHTML = `<span class="missed-number">Q${index + 1}</span><span></span>`;
+          title.querySelector("span:last-child").textContent = question.text;
+          const explain = document.createElement("p");
+          explain.className = "missed-explain";
+          explain.textContent = `正确答案：${letters[question.answer]} · ${question.options[question.answer]}。${question.explain}`;
+          item.append(title, explain);
+          list.append(item);
+        });
+      }
+      showScreen("result-screen");
+    }
+
+    textArea.addEventListener("input", updateInputState);
+    startButton.addEventListener("click", startQuiz);
+    submitButton.addEventListener("click", submitAnswer);
+    document.getElementById("example-chip").addEventListener("click", () => {
+      textArea.value = "光合作用是绿色植物利用叶绿素，在光照下将二氧化碳和水转化为有机物并释放氧气的过程。光合作用主要在叶绿体中进行，光反应阶段需要光能，暗反应阶段利用光反应产生的 ATP 和 NADPH 固定二氧化碳。光合作用制造的有机物为植物自身生长和其他生物提供物质与能量。";
+      updateInputState();
+    });
+    document.getElementById("again-button").addEventListener("click", () => {
+      showScreen("input-screen");
+      textArea.focus();
+    });
+    document.getElementById("exit-button").addEventListener("click", () => {
+      if (window.confirm("退出后本局答题进度会清空，确定返回吗？")) showScreen("input-screen");
+    });
+
+    updateInputState();
+  </script>
+</body>
+</html>
