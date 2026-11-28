@@ -1,7 +1,7 @@
 {
   "miniprogramRoot": "./dist",
-  "projectname": "mini-program",
-  "description": "AI ?????????",
+  "projectname": "chuangguan-weapp",
+  "description": "AI study challenge WeChat mini program",
   "appid": "touristappid",
   "setting": {
     "urlCheck": true,
