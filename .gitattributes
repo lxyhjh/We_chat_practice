@@ -1,7 +1,7 @@
-# 统一换行符：仓库内始终存 LF，检出时按平台转换
+# Normalize repository line endings to LF and convert on checkout when needed.
 * text=auto
 
-# 文本文件
+# Text files
 *.py    text
 *.toml  text
 *.md    text
@@ -18,7 +18,7 @@
 *.yaml  text
 *.sh    text eol=lf
 
-# 二进制文件
+# Binary files
 *.png   binary
 *.jpg   binary
 *.jpeg  binary
