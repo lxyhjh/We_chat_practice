@@ -1,0 +1,13 @@
+{
+  "miniprogramRoot": "dist/",
+  "projectname": "chuangguan-fuxian",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "compileWorklet": false,
+    "minified": true
+  },
+  "compileType": "miniprogram"
+}

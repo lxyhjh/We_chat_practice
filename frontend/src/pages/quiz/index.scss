@@ -1,0 +1,225 @@
+.quiz-page {
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 24rpx 28rpx 48rpx;
+  background: linear-gradient(180deg, #0575e6 0%, #55b7f5 25%, #dbf3ff 78%, #eafaff 100%);
+  color: #11264d;
+}
+
+.empty-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #58718b;
+  font-size: 32rpx;
+}
+
+.quiz-status {
+  height: 74rpx;
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quiz-top {
+  height: 84rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  font-weight: 900;
+}
+
+.close-button {
+  font-size: 46rpx;
+  line-height: 1;
+  padding: 10rpx;
+}
+
+.xp-badge {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  color: #082a70;
+  background: linear-gradient(#fff061, #ffd324);
+  box-shadow: 0 4rpx 0 #e79e17;
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.track {
+  height: 20rpx;
+  margin: 18rpx 4rpx 14rpx;
+  border: 4rpx solid #fff;
+  border-radius: 999rpx;
+  background: #dbedfb;
+  overflow: hidden;
+}
+
+.track-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: #ffda32;
+  transition: width 0.25s ease;
+}
+
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.quiz-title {
+  display: block;
+  margin: 42rpx 0 38rpx;
+  color: #11264d;
+  font-size: 50rpx;
+  line-height: 1.3;
+  font-weight: 900;
+}
+
+.option {
+  width: 100%;
+  min-height: 112rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+  padding: 20rpx 24rpx;
+  border: 4rpx solid #74b6ff;
+  border-radius: 36rpx;
+  background: linear-gradient(#fff, #eff8ff);
+  box-shadow: 0 6rpx 0 #a4d3ff;
+  color: #132d63;
+  font-size: 32rpx;
+  font-weight: 900;
+}
+
+.option.selected {
+  border-color: #086bdd;
+  background: #fff8cf;
+}
+
+.option.correct {
+  border-color: #1cc255;
+  background: linear-gradient(#e9ffed, #d2fbcf);
+  color: #07582f;
+  box-shadow: 0 6rpx 0 #51b875;
+}
+
+.option.wrong {
+  border-color: #e65d50;
+  background: #ffe5e1;
+  color: #a43a31;
+  box-shadow: 0 6rpx 0 #e9aaa3;
+}
+
+.option-icon {
+  width: 52rpx;
+  height: 52rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 32rpx;
+}
+
+.option-icon.check {
+  background: #16aa54;
+}
+
+.option-icon.cross {
+  background: #e65d50;
+}
+
+.cta {
+  min-height: 94rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid #fff7b3;
+  border-bottom: 8rpx solid #ca7f0a;
+  border-radius: 50rpx;
+  color: #08235c;
+  background: linear-gradient(180deg, #fff36c, #ffd526);
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.confirm-button {
+  width: 468rpx;
+  margin: 34rpx auto 0;
+}
+
+.feedback {
+  min-height: 78rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+  padding: 0 22rpx;
+  border: 2rpx solid #66d59a;
+  border-radius: 28rpx;
+  background: #dff9e8;
+  color: #08683e;
+  font-size: 26rpx;
+  font-weight: 900;
+}
+
+.feedback.is-wrong {
+  border-color: #f1a29a;
+  background: #ffeae7;
+  color: #a43a31;
+}
+
+.explain-card {
+  margin-top: 20rpx;
+  padding: 26rpx 24rpx;
+  border: 4rpx solid #f4ca60;
+  border-radius: 30rpx;
+  background: #fff7e1;
+  box-shadow: 0 4rpx 0 #f4df9b;
+  color: #11264d;
+  font-size: 28rpx;
+  line-height: 1.7;
+}
+
+.explain-label {
+  color: #bc6511;
+  font-weight: 900;
+}
+
+.quiz-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 32rpx;
+}
+
+.secondary-button,
+.quiz-nav-primary {
+  flex: 1;
+  min-height: 94rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50rpx;
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.secondary-button {
+  border: 4rpx solid #69b5ff;
+  box-shadow: 0 4rpx 0 #93caff;
+  background: #f9fdff;
+  color: #143a76;
+}
