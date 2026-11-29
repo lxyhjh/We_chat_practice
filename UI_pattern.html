@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>方案 A · 三屏 UI 原型</title>
+  <style>
+    :root { --blue:#086bdd; --deep:#082a70; --sky:#56b8fa; --line:#7fbdff; --pale:#e8f6ff; --yellow:#ffe047; --green:#1eaf63; --ink:#11264d; --muted:#58718b; --orange:#f17b16; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; }
+    body { font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); background:linear-gradient(180deg,#209af3 0%,#8edaff 72%,#b4ebac 100%); }
+    button,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .board { width:max-content; min-height:100vh; margin:auto; padding:18px 24px 28px; display:flex; align-items:center; gap:68px; position:relative; overflow:hidden; }
+    .board::before,.board::after { content:""; position:fixed; pointer-events:none; z-index:0; height:160px; width:360px; border-radius:50%; background:#ffffffb0; filter:blur(2px); }
+    .board::before { top:-103px; left:-80px; box-shadow:166px 37px 0 -44px #fff, 1120px 42px 0 -30px #fff; }
+    .board::after { bottom:-126px; left:12%; width:660px; background:#a8e996; box-shadow:700px -12px 0 #a8e996; }
+    .phone { width:410px; height:896px; flex:none; padding:12px; border-radius:47px; background:#f5fcff; border:3px solid #c8ebff; box-shadow:0 15px 28px #06498646, inset 0 0 0 2px #fff; position:relative; z-index:1; }
+    .phone::before { content:""; position:absolute; z-index:5; width:112px; height:19px; top:10px; left:50%; transform:translateX(-50%); border-radius:2px 2px 15px 15px; background:#e8f6ff; box-shadow:0 -4px 0 #082a70; }
+    .screen { height:100%; border:3px solid #075bc0; border-radius:37px; padding:20px 16px 14px; position:relative; overflow:hidden; background:linear-gradient(180deg,#0575e6 0%,#55b7f5 20%,#dbf3ff 71%,#eafaff 100%); }
+    .screen::before { content:""; position:absolute; pointer-events:none; width:150px; height:34px; border-radius:50%; background:#fffdf1; top:145px; right:-48px; box-shadow:-43px 13px 0 8px #fffef0, -268px 47px 0 6px #ffffffba, -18px 584px 0 14px #fff; opacity:.72; }
+    .screen::after { content:""; position:absolute; pointer-events:none; left:-25px; right:-25px; bottom:-38px; height:98px; border-radius:50% 50% 0 0; background:linear-gradient(180deg,#9bdf85,#d4f5a1); box-shadow:130px -22px 0 -17px #a6e68c; }
+    .content { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; }
+    .status { height:36px; flex:none; display:flex; justify-content:space-between; align-items:center; color:#fff; font-size:14px; font-weight:700; letter-spacing:.2px; }
+    .top-bar { flex:none; height:50px; border-radius:19px; border:2px solid #9bd1ff; background:linear-gradient(180deg,#fff,#e7f5ff); box-shadow:0 3px 0 #83bffc; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-weight:800; font-size:14px; }
+    .hello { display:flex; align-items:center; gap:8px; }
+    .tiny-icon { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:#fff5cf; color:#ee841e; border:1px solid #f7dca6; font-size:15px; }
+    .badge { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:30px; color:#082a70; background:linear-gradient(#fff061,#ffd324); box-shadow:0 2px 0 #e79e17; font-weight:900; }
+    h1,h2,h3,p { margin:0; }
+    .home h1 { font-size:28px; margin:17px 0 16px; font-weight:900; letter-spacing:-.6px; }
+    .input-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; }
+    .tag { color:#523b15; border-radius:13px; border:1px solid #f7d66e; background:#fff6d9; padding:7px 12px; font-weight:800; font-size:13px; }
+    .mascot { position:relative; display:inline-grid; place-items:center; width:48px; height:48px; background:#ffda37; border:2px solid #183b86; clip-path:polygon(50% 1%,63% 31%,98% 35%,72% 59%,79% 98%,50% 77%,20% 98%,27% 59%,1% 35%,37% 31%); filter:drop-shadow(0 3px 0 #1965ae); }
+    .mascot .face { display:block; position:relative; top:2px; font-size:13px; color:#173967; font-weight:900; }
+    .mascot .face::after { content:"〰"; position:absolute; left:0; top:12px; color:#176db6; font-size:17px; transform:rotate(-10deg); }
+    .input-box { height:100px; width:100%; resize:none; outline:none; padding:15px; color:var(--ink); background:linear-gradient(180deg,#fff,#eaf6ff); border:2px solid var(--line); border-radius:17px; box-shadow:0 3px 0 #add8fb; font-size:14px; line-height:1.7; }
+    .input-box::placeholder { color:#667d95; opacity:1; }
+    .cta { display:block; border:2px solid #fff7b3; border-bottom:4px solid #ca7f0a; color:#08235c; background:linear-gradient(180deg,#fff36c,#ffd526); font-weight:900; border-radius:16px; text-align:center; }
+    .home .cta { align-self:center; width:234px; min-height:49px; margin:19px 0 15px; font-size:16px; }
+    .hint-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .hint { min-height:89px; padding:10px 9px; border:2px solid var(--line); border-radius:16px; background:#fafdffed; box-shadow:0 2px 0 #a9d6ff; display:flex; gap:7px; }
+    .check-small { flex:none; width:20px; height:20px; display:grid; place-items:center; border:1px solid #f3cf73; border-radius:50%; background:#fff0af; color:#725009; font-weight:900; }
+    .hint strong { display:block; font-size:14px; margin-bottom:4px; white-space:nowrap; }
+    .hint small { display:block; color:var(--muted); font-size:11px; line-height:1.45; }
+    .section-title { font-size:19px; font-weight:900; margin:16px 0 10px; }
+    .level { min-height:82px; padding:10px 12px; display:flex; align-items:center; gap:12px; border:2px solid var(--line); border-radius:20px; background:#fafdfff2; box-shadow:0 3px 0 #a7d5ff; margin-bottom:10px; }
+    .level-icon { flex:none; width:56px; height:56px; display:grid; place-items:center; border-radius:50%; background:#fff5da; font-size:26px; }
+    .level-icon.math span { display:grid; place-items:center; width:37px; height:37px; background:#7c69f2; border-radius:50%; color:#ffd841; }
+    .level-icon.science span { display:grid; place-items:center; width:37px; height:37px; background:#55aef6; border-radius:50%; color:#ffe257; }
+    .level-name { flex:1; font-size:17px; font-weight:900; }
+    .level-name small { display:block; color:var(--muted); font-weight:500; font-size:13px; margin-top:4px; }
+    .ring { width:56px; height:56px; display:grid; place-items:center; border-radius:50%; background:conic-gradient(var(--orange) 60%,#d8e4ee 0); font-weight:900; font-size:14px; color:#e76c0d; }
+    .ring::before { content:""; position:absolute; }
+    .ring span { display:grid; place-items:center; width:43px; height:43px; border-radius:50%; background:white; }
+    .ring.blue { background:conic-gradient(#1684f4 40%,#d8e4ee 0); color:#0879ee; }
+    .tabbar { margin-top:auto; height:68px; flex:none; display:grid; grid-template-columns:repeat(3,1fr); padding:5px; border:2px solid #77bfff; background:#f8fcffed; border-radius:23px; box-shadow:0 3px 0 #88c5ff; }
+    .tab { color:#254571; border:0; background:transparent; border-radius:18px; font-size:12px; font-weight:800; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; }
+    .tab .glyph { font-size:19px; line-height:1; }
+    .tab.active { color:#082a70; background:linear-gradient(180deg,#fff179,#ffdf38); }
+    .quiz .status { height:37px; }
+    .quiz .quiz-top { color:#fff; height:42px; display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:900; }
+    .quiz-top .exit { background:transparent; color:#fff; border:0; font-size:23px; line-height:1; padding:0 3px; }
+    .quiz-top .badge { padding:7px 13px; }
+    .track { height:10px; background:#dbedfb; border:2px solid #fff; border-radius:20px; overflow:hidden; margin:9px 2px 7px; }
+    .track > i { display:block; width:60%; height:100%; background:#ffda32; border-radius:20px; }
+    .quiz-meta { display:flex; justify-content:space-between; color:#fff; font-size:13px; font-weight:700; }
+    .quiz h2 { font-size:25px; line-height:1.3; margin:21px 0 19px; font-weight:900; letter-spacing:-.5px; }
+    .answer { width:100%; min-height:56px; border-radius:18px; border:2px solid #74b6ff; box-shadow:0 3px 0 #a4d3ff; background:linear-gradient(#fff,#eff8ff); color:#132d63; font-size:18px; font-weight:900; margin-bottom:12px; }
+    .answer.correct { background:linear-gradient(#e9ffed,#d2fbcf); border-color:#1cc255; box-shadow:0 3px 0 #51b875; color:#07582f; }
+    .tick { display:inline-grid; place-items:center; background:#16aa54; color:#fff; border-radius:50%; width:26px; height:26px; margin-right:10px; }
+    .feedback { height:39px; display:flex; align-items:center; justify-content:space-between; padding:0 11px; background:#dff9e8; border:1px solid #66d59a; border-radius:14px; font-size:13px; font-weight:800; color:#08683e; }
+    .explain { margin-top:10px; padding:13px 12px; border:2px solid #f4ca60; border-radius:15px; background:#fff7e1; font-size:14px; line-height:1.7; box-shadow:0 2px 0 #f4df9b; }
+    .explain b { color:#bc6511; }
+    .quiz-actions { margin-top:16px; display:flex; gap:10px; }
+    .quiz-actions button { flex:1; height:47px; border-radius:25px; font-weight:900; font-size:15px; }
+    .secondary { color:#143a76; background:#f9fdff; border:2px solid #69b5ff; box-shadow:0 2px 0 #93caff; }
+    .quiz-actions .cta { border-radius:25px; }
+    .report .status { height:36px; }
+    .report h1 { font-size:28px; margin:17px 0 6px; font-weight:900; }
+    .report .sub { color:#335a83; font-size:13px; line-height:1.4; margin-bottom:11px; }
+    .pills { display:flex; gap:7px; margin-bottom:12px; }
+    .pill { background:#fff2d5; border:1px solid #f1d194; color:#9d5c08; padding:6px 9px; border-radius:22px; font-size:12px; font-weight:800; }
+    .pill.green { background:#dff9e9; border-color:#a0e2b5; color:#187a4a; }
+    .report-card { border:2px solid var(--line); border-radius:19px; background:#fafdfff0; box-shadow:0 2px 0 #a5d6ff; padding:14px 12px; margin-bottom:12px; }
+    .report-card h3 { font-size:16px; font-weight:900; margin-bottom:9px; }
+    .report-card h3 span { color:#ee8a0c; margin-right:5px; }
+    .mastery { display:flex; align-items:center; gap:12px; }
+    .mastery .ring { width:91px; height:91px; flex:none; font-size:23px; background:conic-gradient(#f28b18 78%,#dfe9f2 0); }
+    .mastery .ring span { width:73px; height:73px; }
+    .mastery-text { color:#466380; font-size:13px; line-height:1.7; }
+    .mini-bar { margin-top:8px; width:100%; height:9px; border-radius:10px; background:#dce6f0; overflow:hidden; }
+    .mini-bar i { display:block; width:78%; height:100%; background:linear-gradient(90deg,#ffca41,#ee7b13); }
+    .tips { color:#4b6782; font-size:14px; line-height:1.9; margin:0; padding-left:19px; }
+    .poster { height:112px; border:1px solid #f2d8a9; background:linear-gradient(120deg,#fff9e8,#f7faff); border-radius:15px; padding:14px 12px; display:flex; justify-content:space-between; align-items:center; color:#405472; font-size:15px; line-height:1.75; }
+    .qr-placeholder { width:58px; height:58px; flex:none; border:5px solid white; border-radius:9px; background:repeating-linear-gradient(45deg,#15376e 0 4px,#fff 4px 8px); box-shadow:0 2px 5px #142c4444; }
+    .report-actions { display:flex; gap:9px; margin:2px 0 10px; }
+    .report-actions button { flex:1; min-height:47px; font-size:14px; }
+    .report-actions .secondary { border-radius:16px; }
+    .watermark { position:fixed; z-index:8; bottom:7px; right:17px; color:#fff; font-weight:900; font-size:21px; text-shadow:0 2px 5px #075ab8; pointer-events:none; }
+    button:focus-visible,textarea:focus-visible { outline:3px solid #142e74; outline-offset:2px; }
+    @media (max-width:1420px) { .board { margin:0; } body { overflow-x:auto; } }
+    @media (max-width:600px) { .board { gap:20px; padding:10px 14px 24px; align-items:flex-start; } .phone { transform-origin:top left; } .watermark { font-size:15px; } }
+  </style>
+</head>
+<body>
+  <main class="board" aria-label="方案 A 蓝色冒险三屏 UI 原型">
+    <section class="phone home" aria-label="首页">
+      <div class="screen"><div class="content">
+        <div class="status"><span>09:41</span><span>4G · 100%</span></div>
+        <div class="top-bar"><div class="hello"><span class="tiny-icon">鱼</span><span>你好，小皮</span></div><span class="badge">602 <span>⭐</span></span></div>
+        <h1>今天想闯哪一关?</h1>
+        <div class="input-heading"><span class="tag">输入你想学的内容</span><span class="mascot" aria-label="星星角色"><span class="face">•ᴗ•</span></span></div>
+        <textarea class="input-box" aria-label="学习内容" placeholder="例如：RAG 和传统搜索有什么区别？&#10;我想顺便搞懂向量数据库是怎么配合工作的。&#10;最好通过闯关题帮我记住重点。"></textarea>
+        <button class="cta" type="button">→ 开始生成题目</button>
+        <div class="hint-grid">
+          <div class="hint"><span class="check-small">✓</span><div><strong>RAG 基础概念</strong><small>关键词：检索 / 向量库 / 生成</small></div></div>
+          <div class="hint"><span class="check-small">✓</span><div><strong>提示词工程</strong><small>关键词：角色 / 约束 / 输出格式</small></div></div>
+        </div>
+        <h2 class="section-title">未完成关卡</h2>
+        <div class="level"><div class="level-icon math"><span>▲</span></div><div class="level-name">数学闯关<small>20 题</small></div><div class="ring"><span>60%</span></div></div>
+        <div class="level"><div class="level-icon science"><span>▲</span></div><div class="level-name">科学闯关<small>20 题</small></div><div class="ring blue"><span>40%</span></div></div>
+        <nav class="tabbar" aria-label="首页底部导航"><button class="tab active" type="button"><span class="glyph">⌂</span>闯关</button><button class="tab" type="button"><span class="glyph">▣</span>题库</button><button class="tab" type="button"><span class="glyph">♙</span>勋章</button></nav>
+      </div></div>
+    </section>
+    <section class="phone quiz" aria-label="答题页">
+      <div class="screen"><div class="content">
+        <div class="status" aria-hidden="true"></div>
+        <div class="quiz-top"><button class="exit" type="button" aria-label="关闭">×</button><span>第 12 / 20 题</span><span class="badge">602</span></div>
+        <div class="track" aria-label="答题进度 60%"><i></i></div>
+        <div class="quiz-meta"><span>第 3 关 / 共 5 关</span><span>答对 8 题</span></div>
+        <h2>玩具总动员里的牛仔叫什么?</h2>
+        <button class="answer" type="button">史密斯</button>
+        <button class="answer correct" type="button"><span class="tick">✓</span>伍迪</button>
+        <button class="answer" type="button">杰克</button>
+        <div class="feedback"><span>✓ 答对啦</span><span>⊕ +10 金币</span></div>
+        <div class="explain"><b>解析：</b>《玩具总动员》里的牛仔主角是伍迪。先记“牛仔帽 + 伍迪”这个强绑定，下次同类题能秒答。</div>
+        <div class="quiz-actions"><button class="secondary" type="button">上一题</button><button class="cta" type="button">继续 →</button></div>
+      </div></div>
+    </section>
+    <section class="phone report" aria-label="通关报告页">
+      <div class="screen"><div class="content">
+        <div class="status"><span>09:49</span><span>通关报告</span></div>
+        <div class="top-bar"><span>RAG 入门</span><span class="badge">+20 XP</span></div>
+        <h1>你这局学得很稳</h1>
+        <p class="sub">先看结果，再看错因，最后给你下一步建议。</p>
+        <div class="pills"><span class="pill">☆ 掌握度 +1</span><span class="pill green">♟ 错题 -2</span></div>
+        <div class="report-card"><h3><span>◷</span>掌握度</h3><div class="mastery"><div class="ring"><span>78%</span></div><div class="mastery-text">检索流程理解不错，边界条件还要多练。<div class="mini-bar"><i></i></div></div></div></div>
+        <div class="report-card"><h3><span>⚠</span>最该补的 2 点</h3><ol class="tips"><li>召回率和准确率不是同一件事。</li><li>有检索也不等于不幻觉。</li></ol></div>
+        <div class="report-card"><h3><span>⌯</span>分享海报</h3><div class="poster"><span>今天我把 RAG 关键点刷<br>明白了，下一关继续冲！</span><span class="qr-placeholder" aria-label="海报二维码占位图"></span></div></div>
+        <div class="report-actions"><button class="cta" type="button">再来一组</button><button class="secondary" type="button">生成海报</button></div>
+        <nav class="tabbar" aria-label="报告页底部导航"><button class="tab" type="button"><span class="glyph">⌂</span>闯关</button><button class="tab" type="button"><span class="glyph">▣</span>题库</button><button class="tab active" type="button"><span class="glyph">♙</span>我的</button></nav>
+      </div></div>
+    </section>
+  </main>
+  <span class="watermark">starry</span>
+</body>
+</html>
