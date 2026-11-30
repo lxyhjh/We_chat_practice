@@ -4,10 +4,11 @@
   "appid": "touristappid",
   "setting": {
     "urlCheck": false,
-    "es6": true,
-    "enhance": true,
+    "es6": false,
+    "enhance": false,
     "compileWorklet": false,
-    "minified": true
+    "postcss": false,
+    "minified": false
   },
   "compileType": "miniprogram"
 }
