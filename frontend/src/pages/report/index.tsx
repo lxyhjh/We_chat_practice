@@ -84,7 +84,7 @@ export default function ReportPage() {
   const wrongCount = answerRecords.length - correctCount;
 
   const handleAgain = () => {
-    Taro.switchTab({ url: "/pages/index/index" });
+    Taro.reLaunch({ url: "/pages/index/index" });
   };
 
   const handlePoster = () => {
