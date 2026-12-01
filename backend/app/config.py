@@ -17,6 +17,14 @@ class Settings(BaseSettings):
     cos_domain: str = ""
     wechat_app_id: str = ""
     wechat_app_secret: str = ""
+    database_url: str = ""
+    jwt_secret: str = ""
+    jwt_issuer: str = "chuangguan-fuxian"
+    access_token_minutes: int = 30
+    refresh_token_days: int = 30
+    completion_ticket_secret: str = ""
+    completion_ticket_hours: int = 24
+    test_login_enabled: bool = False
 
     model_config = {
         "env_file": str(Path(__file__).resolve().parents[2] / ".env"),

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Text, View } from "@tarojs/components";
 import Taro, { useRouter } from "@tarojs/taro";
-import type { AnswerRecord, QuizData } from "../../services/api";
+import { getStoredSession, type AnswerRecord, type QuizData } from "../../services/api";
 import "./index.scss";
 
 export default function QuizPage() {
@@ -22,7 +22,13 @@ export default function QuizPage() {
   const [submitted, setSubmitted] = useState(false);
   const [records, setRecords] = useState<AnswerRecord[]>([]);
   const [startTime, setStartTime] = useState(Date.now());
+  const [totalXp, setTotalXp] = useState(0);
   const current = questions[currentIndex];
+
+  useEffect(() => {
+    const storedSession = getStoredSession();
+    setTotalXp(storedSession?.user.total_xp || 0);
+  }, []);
 
   useEffect(() => {
     if (quizData?.title) {
@@ -124,7 +130,7 @@ export default function QuizPage() {
       </View>
       <View className="quiz-top">
         <View className="close-button" onClick={() => Taro.navigateBack()}>×</View>
-        <View className="xp-badge">602 XP</View>
+        <View className="xp-badge">{totalXp} XP</View>
       </View>
       <View className="track" aria-label={`答题进度 ${Math.round(progress)}%`}>
         <View className="track-fill" style={{ width: `${progress}%` }} />

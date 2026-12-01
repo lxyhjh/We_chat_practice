@@ -1,12 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Textarea, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
-import { generateQuizAsync, pollQuizTask } from "../../services/api";
+import {
+  generateQuizAsync,
+  getMyProfile,
+  getStoredSession,
+  pollQuizTask,
+  type UserProfile,
+} from "../../services/api";
 import "./index.scss";
 
 export default function IndexPage() {
   const [inputValue, setInputValue] = useState("");
   const [loadingText, setLoadingText] = useState("");
+  const [profile, setProfile] = useState<UserProfile | null>(
+    getStoredSession()?.user || null,
+  );
+
+  useEffect(() => {
+    if (!getStoredSession()) return;
+    getMyProfile()
+      .then(setProfile)
+      .catch(() => setProfile(getStoredSession()?.user || null));
+  }, []);
+
+  const openProfile = () => {
+    Taro.navigateTo({ url: "/pages/profile/index" });
+  };
 
   const handleGenerate = async () => {
     const topic = inputValue.trim();
@@ -43,12 +63,12 @@ export default function IndexPage() {
         <Text>09:41</Text>
         <Text>4G · 100%</Text>
       </View>
-      <View className="top-bar">
+      <View className="top-bar" onClick={openProfile}>
         <View className="hello">
-          <View className="tiny-avatar">鱼</View>
-          <Text>你好，小皮</Text>
+          <View className="tiny-avatar">★</View>
+          <Text>{profile ? "星际学习者" : "游客体验 · 登录保存"}</Text>
         </View>
-        <View className="xp-badge">602 XP</View>
+        <View className="xp-badge">{profile ? `${profile.total_xp} XP` : "我的 ›"}</View>
       </View>
       <Text className="page-title">今天想闯哪一关?</Text>
       <View className="input-heading">

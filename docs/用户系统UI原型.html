@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用户系统 UI 原型（待确认）</title>
+  <style>
+    :root {
+      --blue:#0877e8;
+      --deep:#07377f;
+      --line:#78bdff;
+      --pale:#eaf7ff;
+      --yellow:#ffdc38;
+      --ink:#102b60;
+      --muted:#54718f;
+      --green:#19aa58;
+      --red:#e95d54;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      padding:28px;
+      color:var(--ink);
+      font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+      background:linear-gradient(180deg,#299cf0 0%,#9bdfff 72%,#b5e9a1 100%);
+    }
+    h1 { margin:0 0 8px; text-align:center; color:white; text-shadow:0 2px 4px #0758b3; }
+    .note { margin:0 auto 24px; max-width:860px; color:#07377f; text-align:center; font-weight:700; }
+    .board { display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap; gap:28px; }
+    .phone {
+      width:350px;
+      min-height:720px;
+      padding:10px;
+      border:3px solid #d5f1ff;
+      border-radius:40px;
+      background:#f6fcff;
+      box-shadow:0 14px 28px #06498655,inset 0 0 0 2px white;
+    }
+    .screen {
+      min-height:694px;
+      padding:17px 15px 16px;
+      border:3px solid #075bc0;
+      border-radius:31px;
+      background:linear-gradient(180deg,#0876e5 0%,#62bef3 22%,#e8f8ff 60%,#f7fdff 100%);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      overflow:hidden;
+    }
+    .status { display:flex; justify-content:space-between; color:white; font-size:12px; font-weight:800; }
+    .nav { display:flex; align-items:center; justify-content:space-between; color:white; font-weight:900; }
+    .back { font-size:24px; line-height:1; }
+    .nav-title { font-size:18px; text-shadow:0 1px 3px #075ab8; }
+    .top-card,.card {
+      border:2px solid var(--line);
+      border-radius:19px;
+      background:linear-gradient(180deg,#fff,#f1faff);
+      box-shadow:0 3px 0 #9bcfff;
+    }
+    .top-card { padding:16px; }
+    .identity { display:flex; align-items:center; gap:12px; }
+    .star {
+      width:54px;
+      height:54px;
+      flex:none;
+      display:grid;
+      place-items:center;
+      clip-path:polygon(50% 1%,63% 31%,98% 35%,72% 59%,79% 98%,50% 77%,20% 98%,27% 59%,1% 35%,37% 31%);
+      background:var(--yellow);
+      color:#123577;
+      font-size:24px;
+      text-shadow:0 1px #fff;
+    }
+    .identity b { display:block; font-size:18px; }
+    .identity small { display:block; margin-top:4px; color:var(--muted); font-size:12px; }
+    .xp {
+      margin-top:15px;
+      padding:11px 13px;
+      border:1px solid #f2d372;
+      border-radius:15px;
+      background:linear-gradient(110deg,#fff6c9,#ffeb78);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-weight:900;
+    }
+    .xp strong { color:#b76b09; font-size:21px; }
+    .section { margin:2px 2px -4px; font-size:16px; font-weight:900; }
+    .card { padding:13px; }
+    .row { display:flex; align-items:center; gap:10px; }
+    .row + .row { margin-top:10px; }
+    .icon {
+      width:36px;
+      height:36px;
+      flex:none;
+      display:grid;
+      place-items:center;
+      border-radius:50%;
+      background:#e1f2ff;
+      color:var(--blue);
+      font-size:18px;
+      font-weight:900;
+    }
+    .row-main { flex:1; min-width:0; }
+    .row-main b { display:block; font-size:14px; }
+    .row-main small { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
+    .chevron { color:#3682cf; font-size:20px; font-weight:900; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .stat {
+      padding:12px 8px;
+      border:2px solid var(--line);
+      border-radius:16px;
+      background:#fafdff;
+      text-align:center;
+    }
+    .stat b { display:block; color:var(--blue); font-size:21px; }
+    .stat small { color:var(--muted); font-size:11px; }
+    .button {
+      min-height:45px;
+      display:grid;
+      place-items:center;
+      border:2px solid #fff4a8;
+      border-bottom:4px solid #ca810b;
+      border-radius:24px;
+      background:linear-gradient(180deg,#fff16b,#ffd321);
+      color:#092c69;
+      font-weight:900;
+    }
+    .button.secondary {
+      border:2px solid var(--line);
+      border-bottom-width:3px;
+      background:linear-gradient(#fff,#eaf6ff);
+      color:var(--deep);
+    }
+    .button.danger {
+      border:2px solid #ffc0b8;
+      border-bottom:3px solid #bb443d;
+      background:linear-gradient(#fff,#fff1ef);
+      color:#b83832;
+    }
+    .history-card { padding:12px; }
+    .history-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .history-head b { font-size:14px; line-height:1.4; }
+    .date { color:var(--muted); font-size:10px; white-space:nowrap; }
+    .chips { display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; }
+    .chip {
+      padding:4px 8px;
+      border:1px solid #a8d7ff;
+      border-radius:18px;
+      background:#edf8ff;
+      color:#245b96;
+      font-size:10px;
+      font-weight:800;
+    }
+    .chip.yellow { border-color:#eed37b; background:#fff6d8; color:#9c6508; }
+    .history-open { margin-top:8px; text-align:right; color:#0874df; font-size:11px; font-weight:900; }
+    .empty {
+      padding:42px 12px;
+      border:2px dashed #9bcfff;
+      border-radius:18px;
+      background:#f9fdff;
+      text-align:center;
+      color:var(--muted);
+      line-height:1.8;
+    }
+    .result { display:flex; align-items:center; gap:13px; }
+    .ring {
+      width:94px;
+      height:94px;
+      flex:none;
+      display:grid;
+      place-items:center;
+      border-radius:50%;
+      background:conic-gradient(var(--blue) 0 80%,#dcebf7 80% 100%);
+      color:var(--blue);
+      font-size:21px;
+      font-weight:900;
+    }
+    .ring span {
+      width:74px;
+      height:74px;
+      display:grid;
+      place-items:center;
+      border-radius:50%;
+      background:white;
+    }
+    .result-text { color:var(--muted); font-size:12px; line-height:1.7; }
+    .result-text b { color:var(--ink); font-size:15px; }
+    .report-line { padding:8px 0; border-top:1px solid #dceeff; font-size:12px; line-height:1.6; }
+    .report-line:first-of-type { border-top:0; }
+    .report-line strong { color:#c36d0d; }
+    .foot { margin-top:auto; padding-top:3px; text-align:center; color:#56789b; font-size:10px; }
+    @media (max-width:760px) { body { padding:18px 10px; } .phone { width:min(350px,100%); } }
+  </style>
+</head>
+<body>
+  <h1>星际学习 · 用户中心原型</h1>
+  <p class="note">待确认稿：新增页面沿用 PNG 的蓝色天空、星星吉祥物、浅蓝描边卡片与黄色主按钮。请确认信息层级与入口；获批后再接入真实数据。</p>
+  <main class="board">
+    <section class="phone" aria-label="个人页原型">
+      <div class="screen">
+        <div class="status"><span>10:24</span><span>◖ Wi-Fi ▰</span></div>
+        <div class="nav"><span class="back">‹</span><span class="nav-title">我的星际基地</span><span>⋯</span></div>
+        <div class="top-card">
+          <div class="identity">
+            <span class="star">★</span>
+            <div><b>星际学习者</b><small>微信账号已连接 · 学习从此刻开始</small></div>
+          </div>
+          <div class="xp"><span>累计经验值</span><strong>602 XP ⭐</strong></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>18</b><small>已完成闯关</small></div>
+          <div class="stat"><b>4</b><small>最近新增</small></div>
+        </div>
+        <div class="section">学习记录</div>
+        <div class="card">
+          <div class="row">
+            <span class="icon">▤</span>
+            <div class="row-main"><b>我的闯关历史</b><small>回看每一局的成绩与学习报告</small></div>
+            <span class="chevron">›</span>
+          </div>
+        </div>
+        <div class="section">账号管理</div>
+        <div class="card">
+          <div class="row">
+            <span class="icon">↪</span>
+            <div class="row-main"><b>退出登录</b><small>本设备将切换为游客状态</small></div>
+            <span class="chevron">›</span>
+          </div>
+        </div>
+        <div class="button secondary">退出登录</div>
+        <div class="button danger">永久删除账号与学习记录</div>
+        <div class="foot">删除后，个人资料和全部闯关历史不可恢复</div>
+      </div>
+    </section>
+
+    <section class="phone" aria-label="闯关历史列表原型">
+      <div class="screen">
+        <div class="status"><span>10:24</span><span>◖ Wi-Fi ▰</span></div>
+        <div class="nav"><span class="back">‹</span><span class="nav-title">闯关历史</span><span>⋯</span></div>
+        <div class="top-card">
+          <div class="identity">
+            <span class="star">★</span>
+            <div><b>每一关，都是新进步</b><small>已完成 18 局 · 累计获得 602 XP</small></div>
+          </div>
+        </div>
+        <div class="section">最近完成</div>
+        <div class="card history-card">
+          <div class="history-head"><b>RAG 和传统搜索有什么区别？</b><span class="date">今天 10:12</span></div>
+          <div class="chips"><span class="chip">答对 4 / 5</span><span class="chip">正确率 80%</span><span class="chip yellow">+18 XP</span></div>
+          <div class="history-open">查看报告 ›</div>
+        </div>
+        <div class="card history-card">
+          <div class="history-head"><b>提示词工程入门</b><span class="date">昨天 18:36</span></div>
+          <div class="chips"><span class="chip">答对 5 / 5</span><span class="chip">正确率 100%</span><span class="chip yellow">+20 XP</span></div>
+          <div class="history-open">查看报告 ›</div>
+        </div>
+        <div class="card history-card">
+          <div class="history-head"><b>向量数据库基础</b><span class="date">11 月 28 日</span></div>
+          <div class="chips"><span class="chip">答对 3 / 5</span><span class="chip">正确率 60%</span><span class="chip yellow">+16 XP</span></div>
+          <div class="history-open">查看报告 ›</div>
+        </div>
+        <div class="button secondary">加载更多</div>
+        <div class="foot">仅展示已登录后保存的已完成闯关</div>
+      </div>
+    </section>
+
+    <section class="phone" aria-label="历史报告详情原型">
+      <div class="screen">
+        <div class="status"><span>10:24</span><span>◖ Wi-Fi ▰</span></div>
+        <div class="nav"><span class="back">‹</span><span class="nav-title">本局学习报告</span><span>⋯</span></div>
+        <div class="top-card">
+          <div class="history-head"><b>RAG 和传统搜索有什么区别？</b><span class="date">完成于 10:12</span></div>
+          <div class="chips"><span class="chip">答对 4 / 5 题</span><span class="chip yellow">+18 XP</span></div>
+        </div>
+        <div class="card">
+          <div class="result">
+            <div class="ring"><span>80%</span></div>
+            <div class="result-text"><b>这局学得很稳！</b><br>5 道题已完成<br>正确率以实际答题记录计算</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section">最该补的知识点</div>
+          <div class="report-line"><strong>01</strong>　召回率和准确率不是同一件事。</div>
+          <div class="report-line"><strong>02</strong>　有检索也不等于完全没有幻觉。</div>
+        </div>
+        <div class="card">
+          <div class="section">本局学习总结</div>
+          <div class="report-line">检索结果会影响回答质量，来源仍需核验。</div>
+          <div class="report-line">这份报告保留完成当时的内容，不会重新生成。</div>
+        </div>
+        <div class="button">再来一组　▶</div>
+        <div class="foot">个人历史仅本人可见 · 删除账号后永久清除</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

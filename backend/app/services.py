@@ -2,10 +2,18 @@ import asyncio
 import uuid
 
 from app.llm import generate_quiz_model, generate_report_model
+from app.completion import (
+    CompletionTicketConfigurationError,
+    issue_completion_ticket,
+    verify_answer_submissions,
+    verify_completion_ticket,
+)
 from app.models import (
     AnswerRecord,
+    AnswerSubmission,
     QuizGenerateRequest,
     QuizGenerateResponse,
+    QuizSnapshot,
     QuizTaskStatus,
     ReportGenerateRequest,
     ReportGenerateResponse,
@@ -21,6 +29,27 @@ def _validate_generated_quiz(quiz_output) -> None:
     stems = [question.stem.strip() for question in quiz_output.questions]
     if len(set(stems)) != len(stems):
         raise ValueError("generated quiz contains duplicate questions")
+
+
+def _create_quiz_response(quiz_output) -> QuizGenerateResponse:
+    quiz_id = f"quiz_{uuid.uuid4().hex[:12]}"
+    snapshot = QuizSnapshot(
+        quiz_id=quiz_id,
+        title=quiz_output.title,
+        summary=quiz_output.summary,
+        questions=quiz_output.questions,
+    )
+    try:
+        completion_ticket = issue_completion_ticket(snapshot)
+    except CompletionTicketConfigurationError:
+        completion_ticket = None
+    return QuizGenerateResponse(
+        quiz_id=quiz_id,
+        title=quiz_output.title,
+        summary=quiz_output.summary,
+        questions=quiz_output.questions,
+        completion_ticket=completion_ticket,
+    )
 
 
 def generate_quiz_sync(req: QuizGenerateRequest) -> QuizGenerateResponse:
@@ -50,13 +79,7 @@ async def _run_quiz_task(task_id: str, req: QuizGenerateRequest) -> None:
             search_context=search_context,
         )
         _validate_generated_quiz(quiz_output)
-        quiz_id = f"quiz_{uuid.uuid4().hex[:12]}"
-        result = QuizGenerateResponse(
-            quiz_id=quiz_id,
-            title=quiz_output.title,
-            summary=quiz_output.summary,
-            questions=quiz_output.questions,
-        )
+        result = _create_quiz_response(quiz_output)
         _tasks[task_id]["status"] = "completed"
         _tasks[task_id]["result"] = result
     except Exception as exc:
@@ -73,12 +96,7 @@ async def generate_quiz(req: QuizGenerateRequest) -> QuizGenerateResponse:
         search_context=search_context,
     )
     _validate_generated_quiz(quiz_output)
-    return QuizGenerateResponse(
-        quiz_id=f"quiz_{uuid.uuid4().hex[:12]}",
-        title=quiz_output.title,
-        summary=quiz_output.summary,
-        questions=quiz_output.questions,
-    )
+    return _create_quiz_response(quiz_output)
 
 
 def get_quiz_task_status(task_id: str) -> dict:
@@ -89,12 +107,35 @@ def get_quiz_task_status(task_id: str) -> dict:
 
 
 async def generate_report(req: ReportGenerateRequest):
-    score_summary = compute_score_summary(req.answer_records)
+    answer_records = req.answer_records
+    if req.completion_ticket:
+        snapshot = QuizSnapshot(
+            quiz_id=req.quiz_id,
+            title=req.topic,
+            summary=req.summary or "",
+            questions=req.questions,
+        )
+        verify_completion_ticket(req.completion_ticket, snapshot)
+        answer_records = [
+            AnswerRecord(**record)
+            for record in verify_answer_submissions(
+                snapshot,
+                [
+                    AnswerSubmission(
+                        question_id=record.question_id,
+                        selected_answers=record.selected_answers,
+                        duration_ms=record.duration_ms,
+                    )
+                    for record in req.answer_records
+                ],
+            )
+        ]
+    score_summary = compute_score_summary(answer_records)
     try:
         report = await generate_report_model(
             topic=req.topic,
             questions=req.questions,
-            answer_records=req.answer_records,
+            answer_records=answer_records,
             score_summary=score_summary,
         )
         report.accuracy = score_summary["accuracy"]
@@ -109,7 +150,7 @@ async def generate_report(req: ReportGenerateRequest):
             for question in req.questions
             if any(
                 record.question_id == question.id and record.is_correct
-                for record in req.answer_records
+                for record in answer_records
             )
         ]
         weak = [
@@ -117,7 +158,7 @@ async def generate_report(req: ReportGenerateRequest):
             for question in req.questions
             if any(
                 record.question_id == question.id and not record.is_correct
-                for record in req.answer_records
+                for record in answer_records
             )
         ]
         from app.models import ReportOutput

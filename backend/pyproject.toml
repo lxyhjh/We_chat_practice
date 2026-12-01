@@ -13,12 +13,25 @@ dependencies = [
   "langchain-tavily>=0.2,<1",
   "httpx>=0.28,<1",
   "python-dotenv>=1,<2",
+  "sqlalchemy[asyncio]>=2.0,<3",
+  "aiomysql>=0.2,<1",
+  "cryptography>=42",
+  "alembic>=1.13,<2",
+  "pyjwt>=2.9,<3",
 ]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app"]
 
 [project.optional-dependencies]
 test = [
   "pytest>=8,<9",
   "pytest-asyncio>=0.24,<1",
+  "aiosqlite>=0.20,<1",
 ]
 
 [tool.pytest.ini_options]

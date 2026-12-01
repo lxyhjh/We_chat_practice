@@ -1,0 +1,231 @@
+.profile-page {
+  min-height: 100vh;
+  padding: 24rpx 28rpx 56rpx;
+  background: linear-gradient(180deg, #0575e6 0%, #55b7f5 24%, #dbf3ff 70%, #eafaff 100%);
+  color: #11264d;
+}
+
+.profile-status,
+.profile-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.profile-status {
+  height: 72rpx;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.profile-nav {
+  height: 82rpx;
+  color: #fff;
+}
+
+.profile-back {
+  width: 52rpx;
+  font-size: 52rpx;
+  line-height: 1;
+}
+
+.profile-nav-title {
+  font-size: 36rpx;
+  font-weight: 900;
+  text-shadow: 0 2rpx 5rpx #075ab8;
+}
+
+.profile-card {
+  border: 4rpx solid #78bdff;
+  border-radius: 36rpx;
+  background: linear-gradient(180deg, #fff, #f1faff);
+  box-shadow: 0 6rpx 0 #9bcfff;
+}
+
+.identity-card {
+  padding: 28rpx;
+}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.profile-star {
+  width: 108rpx;
+  height: 108rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(50% 1%,63% 31%,98% 35%,72% 59%,79% 98%,50% 77%,20% 98%,27% 59%,1% 35%,37% 31%);
+  background: #ffda37;
+  color: #123577;
+  font-size: 48rpx;
+}
+
+.profile-name,
+.profile-subtitle {
+  display: block;
+}
+
+.profile-name {
+  font-size: 34rpx;
+  font-weight: 900;
+}
+
+.profile-subtitle {
+  margin-top: 8rpx;
+  color: #54718f;
+  font-size: 23rpx;
+}
+
+.profile-xp {
+  min-height: 82rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 26rpx;
+  padding: 0 22rpx;
+  border: 2rpx solid #f2d372;
+  border-radius: 28rpx;
+  background: linear-gradient(110deg, #fff6c9, #ffeb78);
+  font-size: 26rpx;
+  font-weight: 900;
+}
+
+.profile-xp-value {
+  color: #b76b09;
+  font-size: 32rpx;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18rpx;
+  margin-top: 22rpx;
+}
+
+.profile-stat {
+  min-height: 120rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid #78bdff;
+  border-radius: 30rpx;
+  background: #fafdff;
+}
+
+.profile-stat-value {
+  color: #0877e8;
+  font-size: 42rpx;
+  font-weight: 900;
+}
+
+.profile-stat-label {
+  margin-top: 4rpx;
+  color: #54718f;
+  font-size: 23rpx;
+}
+
+.profile-section-title {
+  display: block;
+  margin: 30rpx 4rpx 16rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+}
+
+.profile-menu {
+  min-height: 112rpx;
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 20rpx 22rpx;
+}
+
+.profile-menu-icon {
+  width: 72rpx;
+  height: 72rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e1f2ff;
+  color: #0877e8;
+  font-size: 36rpx;
+  font-weight: 900;
+}
+
+.profile-menu-copy {
+  flex: 1;
+}
+
+.profile-menu-title,
+.profile-menu-subtitle {
+  display: block;
+}
+
+.profile-menu-title {
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.profile-menu-subtitle {
+  margin-top: 6rpx;
+  color: #54718f;
+  font-size: 22rpx;
+}
+
+.profile-chevron {
+  color: #3682cf;
+  font-size: 42rpx;
+  font-weight: 900;
+}
+
+.profile-button {
+  min-height: 92rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18rpx;
+  border-radius: 48rpx;
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.profile-button.primary {
+  border: 4rpx solid #fff4a8;
+  border-bottom: 8rpx solid #ca810b;
+  background: linear-gradient(180deg, #fff16b, #ffd321);
+  color: #092c69;
+}
+
+.profile-button.secondary {
+  border: 4rpx solid #78bdff;
+  border-bottom-width: 6rpx;
+  background: linear-gradient(#fff, #eaf6ff);
+  color: #07377f;
+}
+
+.profile-button.danger {
+  border: 4rpx solid #ffc0b8;
+  border-bottom: 6rpx solid #bb443d;
+  background: linear-gradient(#fff, #fff1ef);
+  color: #b83832;
+}
+
+.profile-button.disabled {
+  opacity: 0.6;
+}
+
+.profile-footnote {
+  display: block;
+  margin-top: 12rpx;
+  color: #56789b;
+  text-align: center;
+  font-size: 22rpx;
+}

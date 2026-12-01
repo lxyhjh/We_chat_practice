@@ -3,6 +3,9 @@ export default defineAppConfig({
     "pages/index/index",
     "pages/quiz/index",
     "pages/report/index",
+    "pages/profile/index",
+    "pages/history/index",
+    "pages/history/detail/index",
   ],
   window: {
     backgroundTextStyle: "light",

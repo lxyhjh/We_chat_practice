@@ -32,6 +32,7 @@ export interface QuizData {
   summary: string;
   questions: Question[];
   image_notice?: string | null;
+  completion_ticket?: string | null;
 }
 
 export interface AnswerRecord {
@@ -57,7 +58,89 @@ export interface QuizTaskStatus {
   error_message: string | null;
 }
 
-async function request<T>(path: string, options: Taro.request.Option = {}): Promise<T> {
+export interface UserProfile {
+  id: string;
+  created_at: string;
+  total_xp: number;
+  completed_quiz_count: number;
+}
+
+export interface AuthSession {
+  access_token: string;
+  refresh_token: string;
+  token_type: "Bearer";
+  expires_in: number;
+  user: UserProfile;
+}
+
+export interface HistorySummary {
+  id: string;
+  quiz_id: string;
+  title: string;
+  completed_at: string;
+  question_count: number;
+  correct_count: number;
+  accuracy: number;
+  xp_awarded: number;
+}
+
+export interface HistoryPage {
+  items: HistorySummary[];
+  next_cursor: string | null;
+}
+
+export interface HistoryDetail extends HistorySummary {
+  questions: Question[];
+  answer_records: AnswerRecord[];
+  report: ReportData;
+}
+
+interface ApiResult<T> {
+  body: ApiResponse<T>;
+  statusCode: number;
+}
+
+const SESSION_STORAGE_KEY = "chuangguan-user-session";
+let refreshInFlight: Promise<AuthSession> | null = null;
+
+class ApiRequestError extends Error {
+  constructor(message: string, readonly statusCode: number) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
+export function getStoredSession(): AuthSession | null {
+  const session = Taro.getStorageSync(SESSION_STORAGE_KEY) as AuthSession | undefined;
+  if (
+    !session ||
+    typeof session.access_token !== "string" ||
+    typeof session.refresh_token !== "string" ||
+    !session.user
+  ) {
+    return null;
+  }
+  return session;
+}
+
+function storeSession(session: AuthSession) {
+  Taro.setStorageSync(SESSION_STORAGE_KEY, session);
+}
+
+export function updateStoredProfile(profile: UserProfile) {
+  const session = getStoredSession();
+  if (session) storeSession({ ...session, user: profile });
+}
+
+function clearStoredSession() {
+  Taro.removeStorageSync(SESSION_STORAGE_KEY);
+}
+
+async function sendRequest<T>(
+  path: string,
+  options: Taro.request.Option,
+  accessToken?: string,
+): Promise<ApiResult<T>> {
   const response = await Taro.request({
     url: `${BASE_URL}${path}`,
     method: options.method || "GET",
@@ -65,14 +148,143 @@ async function request<T>(path: string, options: Taro.request.Option = {}): Prom
     header: {
       "Content-Type": "application/json",
       ...(options.header || {}),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
     timeout: options.timeout || 60000,
   });
-  const body = response.data as ApiResponse<T>;
-  if (body.code !== 0) {
-    throw new Error(body.message || "请求失败");
+  return {
+    body: response.data as ApiResponse<T>,
+    statusCode: response.statusCode,
+  };
+}
+
+async function refreshSession(): Promise<AuthSession> {
+  if (refreshInFlight) return refreshInFlight;
+  const current = getStoredSession();
+  if (!current?.refresh_token) {
+    throw new ApiRequestError("登录状态已失效，请重新登录", 401);
   }
-  return body.data;
+
+  refreshInFlight = (async () => {
+    const result = await sendRequest<AuthSession>(
+      "/auth/refresh",
+      {
+        method: "POST",
+        data: { refresh_token: current.refresh_token },
+      },
+    );
+    if (result.statusCode < 200 || result.statusCode >= 300 || result.body.code !== 0) {
+      throw new ApiRequestError(
+        result.body.message || "登录状态已失效，请重新登录",
+        result.statusCode,
+      );
+    }
+    storeSession(result.body.data);
+    return result.body.data;
+  })();
+
+  try {
+    return await refreshInFlight;
+  } finally {
+    refreshInFlight = null;
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: Taro.request.Option = {},
+  retryAuthentication = true,
+): Promise<T> {
+  let session = getStoredSession();
+  let result = await sendRequest<T>(path, options, session?.access_token);
+  if (result.statusCode === 401 && retryAuthentication && session?.refresh_token) {
+    try {
+      session = await refreshSession();
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.statusCode === 401) {
+        clearStoredSession();
+      }
+      throw error;
+    }
+    result = await sendRequest<T>(path, options, session.access_token);
+    if (result.statusCode === 401) clearStoredSession();
+  }
+  if (result.statusCode < 200 || result.statusCode >= 300 || result.body.code !== 0) {
+    throw new ApiRequestError(
+      result.body.message || "请求失败，请稍后重试",
+      result.statusCode,
+    );
+  }
+  return result.body.data;
+}
+
+export async function loginWithWechat(): Promise<AuthSession> {
+  const loginResult = await Taro.login();
+  if (!loginResult.code) {
+    throw new Error(loginResult.errMsg || "微信登录失败，请重试");
+  }
+  const session = await request<AuthSession>(
+    "/auth/wechat/login",
+    {
+      method: "POST",
+      data: { code: loginResult.code },
+    },
+    false,
+  );
+  storeSession(session);
+  return session;
+}
+
+export async function loginAsTestGuest(): Promise<AuthSession> {
+  const session = await request<AuthSession>(
+    "/auth/test/login",
+    { method: "POST" },
+    false,
+  );
+  storeSession(session);
+  return session;
+}
+
+export async function logout(): Promise<void> {
+  if (!getStoredSession()) return;
+  await request<{ logged_out: boolean }>("/auth/logout", { method: "POST" });
+  clearStoredSession();
+}
+
+export async function deleteAccount(): Promise<void> {
+  await request<{ deleted: boolean }>("/users/me", { method: "DELETE" });
+  clearStoredSession();
+}
+
+export async function getMyProfile(): Promise<UserProfile> {
+  const profile = await request<UserProfile>("/users/me");
+  updateStoredProfile(profile);
+  return profile;
+}
+
+export async function getMyHistory(
+  limit = 20,
+  cursor?: string,
+): Promise<HistoryPage> {
+  const query = [`limit=${limit}`];
+  if (cursor) query.push(`cursor=${encodeURIComponent(cursor)}`);
+  return request<HistoryPage>(`/users/me/history?${query.join("&")}`);
+}
+
+export async function getHistoryDetail(historyId: string): Promise<HistoryDetail> {
+  return request<HistoryDetail>(`/users/me/history/${encodeURIComponent(historyId)}`);
+}
+
+export async function saveCompletedHistory(params: {
+  completion_ticket: string;
+  quiz: Pick<QuizData, "quiz_id" | "title" | "summary" | "questions">;
+  answer_records: AnswerRecord[];
+  report: ReportData;
+}): Promise<HistorySummary> {
+  return request<HistorySummary>("/users/me/history", {
+    method: "POST",
+    data: params,
+  });
 }
 
 export async function generateQuizAsync(
@@ -116,6 +328,8 @@ export async function pollQuizTask(
 export async function generateReport(params: {
   quiz_id: string;
   topic: string;
+  summary?: string;
+  completion_ticket?: string | null;
   questions: Question[];
   answer_records: AnswerRecord[];
 }): Promise<ReportData> {

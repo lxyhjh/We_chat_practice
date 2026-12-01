@@ -212,6 +212,54 @@
   margin-top: 8rpx;
 }
 
+.report-save-area {
+  margin: 4rpx 0 18rpx;
+}
+
+.report-save-status {
+  display: block;
+  margin: 8rpx 0 18rpx;
+  padding: 18rpx 22rpx;
+  border: 2rpx solid #a0e2b5;
+  border-radius: 24rpx;
+  background: #dff9e9;
+  color: #187a4a;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 900;
+}
+
+.report-save-status.warning {
+  border-color: #eed37b;
+  background: #fff6d8;
+  color: #9c6508;
+}
+
+.report-save-button {
+  min-height: 84rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid #78bdff;
+  border-bottom-width: 6rpx;
+  border-radius: 44rpx;
+  background: linear-gradient(#fff, #eaf6ff);
+  color: #07377f;
+  font-size: 26rpx;
+  font-weight: 900;
+}
+
+.report-save-button.is-loading {
+  opacity: 0.65;
+}
+
+.report-save-error {
+  display: block;
+  margin-bottom: 12rpx;
+  color: #b83832;
+  font-size: 23rpx;
+}
+
 .cta,
 .report-secondary {
   flex: 1;

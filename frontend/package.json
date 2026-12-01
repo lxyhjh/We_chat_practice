@@ -8,10 +8,10 @@
     "css": "sass"
   },
   "scripts": {
-    "build:weapp": "taro build --type weapp",
-    "build:h5": "taro build --type h5",
-    "dev:weapp": "taro build --type weapp --watch",
-    "dev:h5": "taro build --type h5 --watch"
+    "build:weapp": "cross-env NODE_ENV=production taro build --type weapp",
+    "build:h5": "cross-env NODE_ENV=production taro build --type h5",
+    "dev:weapp": "cross-env NODE_ENV=development taro build --type weapp --watch",
+    "dev:h5": "cross-env NODE_ENV=development taro build --type h5 --watch"
   },
   "dependencies": {
     "@tarojs/components": "4.3.3",
@@ -27,8 +27,8 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@babel/runtime": "^7.28.4",
     "@babel/preset-react": "^7.28.5",
+    "@babel/runtime": "^7.28.4",
     "@pmmmwh/react-refresh-webpack-plugin": "^0.6.2",
     "@tarojs/cli": "4.3.3",
     "@tarojs/webpack5-runner": "4.3.3",
@@ -37,6 +37,7 @@
     "ajv": "8.20.0",
     "ajv-keywords": "5.1.0",
     "babel-preset-taro": "4.3.3",
+    "cross-env": "^10.1.0",
     "sass": "^1.93.3",
     "typescript": "^5.9.3",
     "webpack": "5.91.0"

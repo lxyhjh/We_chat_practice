@@ -20,3 +20,6 @@ backend/*.egg-info/
 .mcp.json
 skills-lock.json
 frontend/.swc/
+*.log
+frontend/dev_watch.log
+frontend/project.private.config.json

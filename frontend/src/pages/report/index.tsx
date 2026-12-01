@@ -1,9 +1,39 @@
 import { useEffect, useMemo, useState } from "react";
 import { Text, View } from "@tarojs/components";
 import Taro, { useRouter } from "@tarojs/taro";
-import { generateReport } from "../../services/api";
-import type { AnswerRecord, QuizData, ReportData } from "../../services/api";
+import {
+  generateReport,
+  getMyProfile,
+  getStoredSession,
+  loginWithWechat,
+  saveCompletedHistory,
+  type AnswerRecord,
+  type QuizData,
+  type ReportData,
+} from "../../services/api";
 import "./index.scss";
+
+async function saveRound(
+  quizData: QuizData,
+  answerRecords: AnswerRecord[],
+  report: ReportData,
+) {
+  if (!quizData.completion_ticket) {
+    throw new Error("本局保存凭证不可用，请完成新闯关后再保存");
+  }
+  await saveCompletedHistory({
+    completion_ticket: quizData.completion_ticket,
+    quiz: {
+      quiz_id: quizData.quiz_id,
+      title: quizData.title,
+      summary: quizData.summary,
+      questions: quizData.questions,
+    },
+    answer_records: answerRecords,
+    report,
+  });
+  await getMyProfile();
+}
 
 function headingForAccuracy(accuracy: number) {
   if (accuracy >= 100) return "满分通关，太厉害了!";
@@ -40,6 +70,10 @@ export default function ReportPage() {
     : 0;
   const [report, setReport] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loggedIn, setLoggedIn] = useState(Boolean(getStoredSession()));
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -47,34 +81,52 @@ export default function ReportPage() {
       setLoading(false);
       return;
     }
-    generateReport({
-      quiz_id: quizData.quiz_id,
-      topic: quizData.title,
-      questions: quizData.questions,
-      answer_records: answerRecords,
-    })
-      .then((data) => {
-        if (!cancelled) setReport(data);
-      })
-      .catch(() => {
+    const loadReport = async () => {
+      let nextReport: ReportData;
+      try {
+        nextReport = await generateReport({
+          quiz_id: quizData.quiz_id,
+          topic: quizData.title,
+          summary: quizData.summary,
+          completion_ticket: quizData.completion_ticket,
+          questions: quizData.questions,
+          answer_records: answerRecords,
+        });
+      } catch {
+        nextReport = {
+          accuracy: localAccuracy,
+          mastered_points: [],
+          weak_points: [],
+          three_line_summary: [
+            `本次答对 ${correctCount} 题。`,
+            `本次答错 ${answerRecords.length - correctCount} 题。`,
+            "复习错题解析可以提升掌握度。",
+          ],
+          advice: ["先复习答错题目的解析，再用相同主题重做一次。"],
+          share_quote: "今天又完成了一次知识闯关。",
+        };
+      }
+      if (cancelled) return;
+      setReport(nextReport);
+      setLoading(false);
+
+      const currentSession = getStoredSession();
+      setLoggedIn(Boolean(currentSession));
+      if (!currentSession || !quizData.completion_ticket) return;
+
+      setSaving(true);
+      try {
+        await saveRound(quizData, answerRecords, nextReport);
+        if (!cancelled) setSaved(true);
+      } catch (error) {
         if (!cancelled) {
-          setReport({
-            accuracy: localAccuracy,
-            mastered_points: [],
-            weak_points: [],
-            three_line_summary: [
-              `本次答对 ${correctCount} 题。`,
-              `本次答错 ${answerRecords.length - correctCount} 题。`,
-              "复习错题解析可以提升掌握度。",
-            ],
-            advice: ["先复习答错题目的解析，再用相同主题重做一次。"],
-            share_quote: "今天又完成了一次知识闯关。",
-          });
+          setSaveError(error instanceof Error ? error.message : "本局保存失败，请重试");
         }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+      } finally {
+        if (!cancelled) setSaving(false);
+      }
+    };
+    void loadReport();
     return () => {
       cancelled = true;
     };
@@ -89,6 +141,27 @@ export default function ReportPage() {
 
   const handlePoster = () => {
     Taro.showToast({ title: "海报功能后续开放", icon: "none" });
+  };
+
+  const handleSaveRound = async () => {
+    if (!quizData || !report || loading || saving) return;
+    setSaving(true);
+    setSaveError("");
+    try {
+      if (!getStoredSession()) {
+        await loginWithWechat();
+        setLoggedIn(true);
+      }
+      await saveRound(quizData, answerRecords, report);
+      setSaved(true);
+      Taro.showToast({ title: "已保存到闯关历史", icon: "success" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "本局保存失败，请重试";
+      setSaveError(message);
+      Taro.showToast({ title: message, icon: "none" });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -174,6 +247,30 @@ export default function ReportPage() {
             </View>
           </View>
         </>
+      )}
+
+      {saved && <View className="report-save-status">✓ 本局已保存到我的闯关历史</View>}
+      {!saved && !loading && quizData?.completion_ticket && (
+        <View className="report-save-area">
+          {saveError && <Text className="report-save-error">{saveError}</Text>}
+          <View
+            className={`report-save-button ${saving ? "is-loading" : ""}`}
+            onClick={!saving ? handleSaveRound : undefined}
+          >
+            <Text>
+              {saving
+                ? "正在保存本局..."
+                : loggedIn
+                  ? "重试保存本局"
+                  : "微信登录并保存本局"}
+            </Text>
+          </View>
+        </View>
+      )}
+      {!saved && !loading && loggedIn && !quizData?.completion_ticket && (
+        <View className="report-save-status warning">
+          本局暂不可保存，请完成新闯关后再试
+        </View>
       )}
 
       <View className="report-actions">

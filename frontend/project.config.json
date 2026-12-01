@@ -1,14 +1,35 @@
 {
   "miniprogramRoot": "dist/",
   "projectname": "chuangguan-fuxian",
-  "appid": "touristappid",
+  "appid": "wx2a52a2356ebafe3b",
   "setting": {
     "urlCheck": false,
     "es6": false,
     "enhance": false,
     "compileWorklet": false,
     "postcss": false,
-    "minified": false
+    "minified": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
   },
-  "compileType": "miniprogram"
+  "compileType": "miniprogram",
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
 }

@@ -25,6 +25,8 @@ uvicorn app.main:app --reload
 
 后端默认监听 `http://127.0.0.1:8000`，健康检查和 API 文档分别位于 `/api/v1/health` 与 `/docs`。
 
+用户系统为可选能力。配置 `.env.example` 中的 `DATABASE_URL`、`WECHAT_APP_ID`、`WECHAT_APP_SECRET`、`JWT_SECRET` 和 `COMPLETION_TICKET_SECRET` 后，在 `backend/` 目录运行 `python -m alembic upgrade head` 初始化 MySQL schema。未配置数据库或微信登录时，游客仍可使用现有闯关流程；用户登录/保存接口会明确返回服务未配置状态。
+
 ## 启动小程序
 
 ```powershell

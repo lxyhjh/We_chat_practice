@@ -1,0 +1,226 @@
+.history-detail-page {
+  min-height: 100vh;
+  padding: 24rpx 28rpx 54rpx;
+  background: linear-gradient(180deg, #0575e6 0%, #55b7f5 20%, #dbf3ff 70%, #eafaff 100%);
+  color: #11264d;
+}
+
+.history-detail-status,
+.history-detail-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.history-detail-status {
+  height: 72rpx;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.history-detail-nav {
+  height: 82rpx;
+  margin-bottom: 12rpx;
+  color: #fff;
+}
+
+.history-detail-back {
+  width: 52rpx;
+  font-size: 52rpx;
+  line-height: 1;
+}
+
+.history-detail-nav-title {
+  font-size: 36rpx;
+  font-weight: 900;
+  text-shadow: 0 2rpx 5rpx #075ab8;
+}
+
+.history-detail-card {
+  margin-bottom: 20rpx;
+  padding: 24rpx;
+  border: 4rpx solid #78bdff;
+  border-radius: 34rpx;
+  background: linear-gradient(180deg, #fff, #f1faff);
+  box-shadow: 0 6rpx 0 #9bcfff;
+}
+
+.history-detail-topic {
+  display: block;
+  font-size: 30rpx;
+  line-height: 1.5;
+  font-weight: 900;
+}
+
+.history-detail-chips {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.history-detail-chip {
+  padding: 8rpx 14rpx;
+  border: 2rpx solid #a8d7ff;
+  border-radius: 32rpx;
+  background: #edf8ff;
+  color: #245b96;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.history-detail-chip.xp {
+  border-color: #eed37b;
+  background: #fff6d8;
+  color: #9c6508;
+}
+
+.history-detail-result {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.history-detail-ring {
+  width: 180rpx;
+  height: 180rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.history-detail-ring-inner {
+  width: 144rpx;
+  height: 144rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #0877e8;
+  font-size: 46rpx;
+  font-weight: 900;
+}
+
+.history-detail-result-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  color: #54718f;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.history-detail-result-title {
+  color: #11264d;
+  font-size: 29rpx;
+  font-weight: 900;
+}
+
+.history-detail-section {
+  display: block;
+  margin-bottom: 14rpx;
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.history-detail-line {
+  display: block;
+  padding: 10rpx 0;
+  border-top: 2rpx solid #dceeff;
+  color: #4b6782;
+  font-size: 25rpx;
+  line-height: 1.65;
+}
+
+.history-detail-accent {
+  color: #c36d0d;
+  font-weight: 900;
+}
+
+.history-detail-quote {
+  display: block;
+  margin-top: 12rpx;
+  padding: 16rpx;
+  border-radius: 20rpx;
+  background: #fff6d8;
+  color: #81500b;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.history-detail-question {
+  padding: 16rpx 0;
+  border-top: 2rpx solid #dceeff;
+}
+
+.history-detail-question-title {
+  display: block;
+  margin-bottom: 8rpx;
+  font-size: 26rpx;
+  font-weight: 900;
+  line-height: 1.6;
+}
+
+.history-answer,
+.history-answer-explanation {
+  display: block;
+  margin-top: 6rpx;
+  color: #54718f;
+  font-size: 23rpx;
+  line-height: 1.6;
+}
+
+.history-answer.correct {
+  color: #16834a;
+}
+
+.history-answer.wrong {
+  color: #b83832;
+}
+
+.history-detail-button {
+  min-height: 92rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18rpx;
+  border-radius: 48rpx;
+  font-size: 29rpx;
+  font-weight: 900;
+}
+
+.history-detail-button.primary {
+  border: 4rpx solid #fff4a8;
+  border-bottom: 8rpx solid #ca810b;
+  background: linear-gradient(180deg, #fff16b, #ffd321);
+  color: #092c69;
+}
+
+.history-detail-button.secondary {
+  border: 4rpx solid #78bdff;
+  border-bottom-width: 6rpx;
+  background: linear-gradient(#fff, #eaf6ff);
+  color: #07377f;
+}
+
+.history-detail-loading,
+.history-detail-empty {
+  margin-top: 80rpx;
+  padding: 36rpx;
+  border: 4rpx solid #78bdff;
+  border-radius: 34rpx;
+  background: #f9fdff;
+  color: #54718f;
+  text-align: center;
+}
+
+.history-detail-footnote {
+  display: block;
+  margin-top: 18rpx;
+  color: #56789b;
+  text-align: center;
+  font-size: 21rpx;
+}
